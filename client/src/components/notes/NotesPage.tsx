@@ -397,7 +397,7 @@ function NotesWorkspace({
         <ArrowLeft size={15} aria-hidden="true" /> Voltar ao início
       </button>
 
-      <header className="nt-header">
+      <header className="nt-header library-hero">
         <div>
           <p className="nt-eyebrow">{teacherMode ? "Consulta" : "Área do aluno"}</p>
           <h1>Diário de aula</h1>
