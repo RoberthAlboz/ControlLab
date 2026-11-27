@@ -12,7 +12,7 @@ const TURN = Math.PI * 0.02; // rad da engrenagem principal do topo ao fim da p�
 const TURN_BY_SCREEN: Record<string, number> = { dashboard: Math.PI * 1.2 };
 const MIN_SCROLL = 40;
 // Telas em que as engrenagens giram sozinhas, devagar e sem parar (CSS), em vez de acompanhar a rolagem.
-const SPIN = new Set(["library", "reader", "inventory", "oversight", "classrooms", "users"]);
+const SPIN = new Set(["library", "reader", "inventory", "oversight", "classrooms", "users", "notes", "editor"]);
 const SPIN_PERIOD = 120; // segundos por volta da engrenagem principal
 const GLOW_REST = 0.12;
 
@@ -46,14 +46,12 @@ const SCENES: Record<string, Group[]> = {
   dashboard: DASHBOARD,
   // Pequenas, no pé da página; Módulos, Leitor, Estoque e Administração usam a mesma composição.
   library: LIBRARY,
-  notes: [group("is-right", [{ teeth: 24 }, { teeth: 12, parent: 0, angle: 140 }], [[-1, 0], [0.3, 0.8]])],
+  notes: LIBRARY,
   reader: LIBRARY,
   inventory: LIBRARY,
   oversight: LIBRARY,
   classrooms: LIBRARY,
-  editor: [
-    group("is-left", [{ teeth: 26 }, { teeth: 14, parent: 0, angle: 30 }], [[-1, 0], [0.2, 0.7]]),
-  ],
+  editor: LIBRARY,
   users: LIBRARY,
 };
 
