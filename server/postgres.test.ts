@@ -27,6 +27,20 @@ describe("Postgres · tradução do SQL", () => {
     expect(translateSql("begin")).toBe("begin");
     expect(translateSql("savepoint sp1")).toBe("savepoint sp1");
   });
+
+  it("remove o qualificador da tabela no alvo do ON CONFLICT", () => {
+    expect(translateSql('insert into "learning_modules" ("id") values (?) on conflict ("learning_modules"."id") do update set "id" = ?')).toBe(
+      'insert into "learning_modules" ("id") values ($1) on conflict ("id") do update set "id" = $2',
+    );
+    expect(translateSql('insert into "t" ("a", "b") values (?, ?) on conflict ("t"."a", "t"."b") do update set "a" = ?')).toBe(
+      'insert into "t" ("a", "b") values ($1, $2) on conflict ("a", "b") do update set "a" = $3',
+    );
+  });
+
+  it("não altera ON CONFLICT dentro de textos ou comentários", () => {
+    const sql = `select 'on conflict ("t"."id")' -- on conflict ("t"."id")\n from "t"`;
+    expect(translateSql(sql)).toBe(sql);
+  });
 });
 
 describe("Postgres · configuração", () => {

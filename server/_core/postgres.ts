@@ -23,6 +23,68 @@ const NUMERIC_OID = 1700;
 /** Chave da trava global de transações (pg_advisory_xact_lock). */
 const TRANSACTION_LOCK_KEY = 7_314_001;
 
+function quotedEnd(text: string, start: number) {
+  const quote = text[start];
+  let end = start + 1;
+  while (end < text.length) {
+    if (text[end] === quote) {
+      if (text[end + 1] === quote) {
+        end += 2;
+        continue;
+      }
+      break;
+    }
+    end += 1;
+  }
+  return end;
+}
+
+function normalizeConflictTargets(sqlText: string): string {
+  let output = "";
+  let index = 0;
+  while (index < sqlText.length) {
+    const char = sqlText[index];
+    const next = sqlText[index + 1];
+    if (char === "'" || char === '"') {
+      const end = quotedEnd(sqlText, index);
+      output += sqlText.slice(index, end + 1);
+      index = end + 1;
+      continue;
+    }
+    if ((char === "-" && next === "-") || (char === "/" && next === "*")) {
+      const commentEnd = char === "-" ? sqlText.indexOf("\n", index) : sqlText.indexOf("*/", index + 2);
+      const stop = commentEnd === -1 ? sqlText.length : commentEnd + (char === "-" ? 0 : 2);
+      output += sqlText.slice(index, stop);
+      index = stop;
+      continue;
+    }
+    const match = /^on\s+conflict\s*\(/i.exec(sqlText.slice(index));
+    if (match) {
+      const open = index + match[0].length - 1;
+      let depth = 1;
+      let end = open + 1;
+      while (end < sqlText.length && depth > 0) {
+        const current = sqlText[end];
+        if (current === "'" || current === '"') {
+          end = quotedEnd(sqlText, end) + 1;
+          continue;
+        }
+        if (current === "(") depth += 1;
+        else if (current === ")") depth -= 1;
+        end += 1;
+      }
+      const close = end - 1;
+      const inside = sqlText.slice(open + 1, close);
+      output += sqlText.slice(index, open + 1) + inside.replace(/"[^"]+"\s*\.\s*"([^"]+)"/g, '"$1"') + (sqlText[close] ?? "");
+      index = close + 1;
+      continue;
+    }
+    output += char;
+    index += 1;
+  }
+  return output;
+}
+
 /** Troca os `?` por `$n` e adapta palavras do SQLite, sem mexer em textos entre aspas. */
 export function translateSql(sqlText: string): string {
   let output = "";
@@ -79,7 +141,7 @@ export function translateSql(sqlText: string): string {
     index += 1;
   }
   flush();
-  return output.replace(/^\s*begin\s+(deferred|immediate|exclusive)\b/i, "begin");
+  return normalizeConflictTargets(output.replace(/^\s*begin\s+(deferred|immediate|exclusive)\b/i, "begin"));
 }
 
 /** Endereço do banco sem usuário e senha, para mensagens e logs. */
