@@ -37,6 +37,15 @@ describe("Postgres · tradução do SQL", () => {
     );
   });
 
+  it("normaliza o upsert completo de módulos usado pelo editor", () => {
+    const sql = `insert into "learning_modules" ("id", "code", "title", "kind", "description", "objective", "cover", "coverImage", "progress", "duration", "published", "createdBy", "archivedAt", "createdAt", "updatedAt") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null, (unixepoch() * 1000), (unixepoch() * 1000)) on conflict ("learning_modules"."id") do update set "code" = ?, "title" = ?, "kind" = ?, "description" = ?, "objective" = ?, "cover" = ?, "coverImage" = ?, "duration" = ?, "published" = ?, "updatedAt" = ?`;
+    const translated = translateSql(sql);
+
+    expect(translated).toContain('on conflict ("id") do update set');
+    expect(translated).not.toContain('on conflict ("learning_modules"."id")');
+    expect(translated).toContain('"updatedAt" = $22');
+  });
+
   it("não altera ON CONFLICT dentro de textos ou comentários", () => {
     const sql = `select 'on conflict ("t"."id")' -- on conflict ("t"."id")\n from "t"`;
     expect(translateSql(sql)).toBe(sql);
