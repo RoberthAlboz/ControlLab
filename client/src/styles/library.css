@@ -15,7 +15,6 @@
 .clean-app .library-content .search-box:focus-within { border-color: var(--fl-red); box-shadow: 0 0 0 4px rgba(196, 8, 12, 0.1); }
 .clean-app .library-content .library-tabs button:not(.selected):hover { border-color: rgba(196, 8, 12, 0.4); color: var(--fl-red-deep); }
 .clean-app .library-content .library-tabs button:disabled { cursor: not-allowed; opacity: 0.5; }
-.clean-app .library-content .library-results-bar { margin-top: 14px; }
 
 /* Grade */
 .clean-app .library-content .module-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; }
@@ -95,4 +94,3 @@ html.dark .clean-app .library-content .module-cover-icon { background: #0e0a09; 
   .clean-app .library-content .module-card,
   .clean-app .library-content .module-card * { transition: none !important; transform: none !important; }
 }
-.clean-app .library-content .library-results-bar:has(> span:empty:only-child) { display: none; }

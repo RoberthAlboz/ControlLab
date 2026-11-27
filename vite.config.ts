@@ -24,7 +24,6 @@ export default defineConfig({
         manualChunks: {
           react: ["react", "react-dom", "wouter"],
           data: ["@trpc/client", "@trpc/react-query", "@tanstack/react-query", "superjson", "zod"],
-          motion: ["framer-motion"],
         },
       },
     },

@@ -23,8 +23,6 @@
 .clean-app .rd .reader-progress-heading { display: flex; align-items: baseline; justify-content: space-between; }
 .clean-app .rd .reader-progress-heading .eyebrow { color: var(--fl-muted); font-size: 0.75rem !important; font-weight: 700; letter-spacing: 0.12em; }
 .clean-app .rd .reader-progress-heading strong { color: var(--fl-ink); font: 700 1.5rem/1 var(--fl-display) !important; }
-.clean-app .rd .reader-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--fl-surface-2); }
-.clean-app .rd .reader-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8e0707, #c4080c); }
 
 /* Grade: etapas à esquerda (fixas ao rolar), conteúdo à direita */
 .clean-app .rd .reader-content-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-areas: none; align-items: start; gap: 22px; margin-top: 22px; }
@@ -85,8 +83,6 @@
 .clean-app .rd .reader-carousel-previous:disabled { opacity: 0.45; }
 .clean-app .rd .reader-carousel-position { display: grid; justify-items: center; gap: 6px; color: var(--fl-muted); }
 .clean-app .rd .reader-carousel-position > span:first-child { font-size: 0.8rem !important; font-weight: 600; }
-.clean-app .rd .reader-carousel-track { width: min(180px, 100%); height: 4px; overflow: hidden; border-radius: 999px; background: var(--fl-surface-2); }
-.clean-app .rd .reader-carousel-track i { display: block; height: 100%; border-radius: inherit; background: #c4080c; transition: width 300ms var(--fl-ease); }
 .clean-app .rd .reader-action-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-ctl); background: linear-gradient(135deg, #8e0707, #c4080c); box-shadow: 0 10px 22px rgba(196, 8, 12, 0.22); color: #fff6f6; font-weight: 700; }
 .clean-app .rd .reader-action-button:not(:disabled):hover { box-shadow: 0 14px 28px rgba(196, 8, 12, 0.3); }
 .clean-app .rd .reader-action-button.is-complete { background: var(--fl-ok-wash); box-shadow: none; color: var(--fl-ok); }
@@ -174,7 +170,6 @@ html.dark .dial-needle path { stroke: #ff6b70; }
 .clean-app .rd .reader-objective { padding: 0; background: none; }
 .clean-app .rd .reader-progress-summary { padding: 0; border: 0; }
 .clean-app .rd .reader-progress-heading strong { font-size: 1.1rem !important; }
-.clean-app .rd .reader-progress-track { height: 6px; }
 
 /* Lista de etapas: sem a barra e a nota repetidas */
 .clean-app .rd .reader-timeline { padding: 14px 10px 10px; }

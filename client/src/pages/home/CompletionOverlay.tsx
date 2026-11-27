@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import StampMark from "@/components/forge/StampMark";
+import { usePresence } from "@/lib/use-presence";
 
 export type CompletionCelebration = { title: string; code: string };
 
@@ -13,45 +13,45 @@ export function CompletionOverlay({
   celebration: CompletionCelebration | null;
   onClose: () => void;
 }) {
+  const [displayedCelebration, setDisplayedCelebration] = useState(celebration);
+  const present = usePresence(Boolean(celebration), 180);
+  const activeCelebration = celebration ?? displayedCelebration;
+
+  useEffect(() => {
+    if (celebration) setDisplayedCelebration(celebration);
+  }, [celebration]);
+
   useEffect(() => {
     if (!celebration) return;
     const timeout = window.setTimeout(onClose, 3600);
     return () => window.clearTimeout(timeout);
   }, [celebration]);
+  if (!present || !activeCelebration) return null;
+
   return (
-    <AnimatePresence>
-      {celebration && (
-        <motion.div
-          className="completion-overlay"
-          role="status"
-          aria-live="polite"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-        >
-          <motion.div
-            className="completion-island"
-            initial={{ opacity: 0, y: 18, scale: 0.82 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.94 }}
-            transition={{ type: "spring", stiffness: 360, damping: 24 }}
-            onClick={event => event.stopPropagation()}
-          >
-            <StampMark />
-            <span className="eyebrow">{celebration.code}</span>
-            <h2>Módulo concluído</h2>
-            <p>{celebration.title}</p>
-            <div className="completion-progress">
-              <span />
-            </div>
-            <small>Progresso salvo no banco de dados.</small>
-            <button type="button" onClick={onClose}>
-              Continuar estudando <ArrowRight size={14} />
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      className="completion-overlay"
+      role="status"
+      aria-live="polite"
+      data-state={celebration ? "open" : "closing"}
+      onClick={onClose}
+    >
+      <div
+        className="completion-island"
+        onClick={event => event.stopPropagation()}
+      >
+        <StampMark />
+        <span className="eyebrow">{activeCelebration.code}</span>
+        <h2>Módulo concluído</h2>
+        <p>{activeCelebration.title}</p>
+        <div className="completion-progress">
+          <span />
+        </div>
+        <small>Progresso salvo no banco de dados.</small>
+        <button type="button" onClick={onClose}>
+          Continuar estudando <ArrowRight size={14} />
+        </button>
+      </div>
+    </div>
   );
 }

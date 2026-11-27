@@ -157,6 +157,10 @@ html.dark .cl-nav-avatar { color: #fff6f6; }
   background: var(--nav-active-bg);
   box-shadow: 0 6px 18px rgba(196, 8, 12, 0.08);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .cl-nav-active { animation: cl-nav-active-enter 180ms ease-out both; }
+}
+@keyframes cl-nav-active-enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
 .cl-nav-active::before { position: absolute; top: 12px; bottom: 12px; left: -12px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #c4080c, #8e0707); content: ""; }
 .cl-nav-item > :not(.cl-nav-active) { position: relative; z-index: 1; }
 .cl-nav-icon { display: grid; width: var(--nav-col); height: 52px; place-items: center; transition: transform 200ms var(--fl-ease); }

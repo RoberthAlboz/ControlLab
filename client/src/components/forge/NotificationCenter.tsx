@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, Bell, BookOpen, CalendarClock, Check, CheckCheck, FilePen, PartyPopper, PlayCircle, Sparkles, Warehouse } from "lucide-react";
+import {
+  AlertTriangle,
+  Bell,
+  BookOpen,
+  CalendarClock,
+  Check,
+  CheckCheck,
+  FilePen,
+  PartyPopper,
+  PlayCircle,
+  Sparkles,
+  Warehouse,
+} from "lucide-react";
+import { usePresence } from "@/lib/use-presence";
 
 /**
  * Central de notificações do header. As notificações são derivadas dos dados
@@ -8,7 +20,14 @@ import { AlertTriangle, Bell, BookOpen, CalendarClock, Check, CheckCheck, FilePe
  * leitura fica no navegador, por usuário. O id de cada notificação inclui o
  * valor que a gerou, então uma mudança (ex.: saldo caiu de novo) volta a avisar.
  */
-export type NotificationKind = "stock" | "loan" | "draft" | "class" | "progress" | "done" | "new";
+export type NotificationKind =
+  | "stock"
+  | "loan"
+  | "draft"
+  | "class"
+  | "progress"
+  | "done"
+  | "new";
 
 export type AppNotification = {
   id: string;
@@ -18,7 +37,11 @@ export type AppNotification = {
   /** Momento associado (aula, etc.). Sem data, a notificação é "agora". */
   when?: Date | null;
   urgent?: boolean;
-  target: { view: "dashboard" | "library" | "reader" | "editor" | "inventory" | "notes"; moduleId?: string; stepIndex?: number };
+  target: {
+    view: "dashboard" | "library" | "reader" | "editor" | "inventory" | "notes";
+    moduleId?: string;
+    stepIndex?: number;
+  };
 };
 
 type NotificationCenterProps = {
@@ -50,7 +73,9 @@ const SECTION: Record<NotificationKind, string> = {
 function readIds(key: string) {
   try {
     const parsed = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string")
+      : [];
   } catch {
     return [];
   }
@@ -59,19 +84,29 @@ function readIds(key: string) {
 export function relativeWhen(when: Date | null | undefined, now = new Date()) {
   if (!when) return "agora";
   const minutes = Math.round((when.getTime() - now.getTime()) / 60_000);
-  const time = when.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  if (minutes < -60 * 24) return when.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  const time = when.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  if (minutes < -60 * 24)
+    return when.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
   if (minutes < 0) return "em andamento";
   if (minutes < 60) return `em ${Math.max(1, minutes)} min`;
-  const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const startOfDay = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const days = Math.round((startOfDay(when) - startOfDay(now)) / 86_400_000);
   if (days === 0) return `hoje, ${time}`;
   if (days === 1) return `amanhã, ${time}`;
   return `${when.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}, ${time}`;
 }
 
-export default function NotificationCenter({ items, storageKey, onOpen }: NotificationCenterProps) {
+export default function NotificationCenter({
+  items,
+  storageKey,
+  onOpen,
+}: NotificationCenterProps) {
   const [open, setOpen] = useState(false);
+  const panelPresent = usePresence(open, 160);
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [read, setRead] = useState<string[]>(() => readIds(storageKey));
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -94,7 +129,11 @@ export default function NotificationCenter({ items, storageKey, onOpen }: Notifi
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && !wrapRef.current?.contains(event.target)) setOpen(false);
+      if (
+        event.target instanceof Node &&
+        !wrapRef.current?.contains(event.target)
+      )
+        setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -129,98 +168,136 @@ export default function NotificationCenter({ items, storageKey, onOpen }: Notifi
         className={`cl-header-icon cl-notif-trigger ${unread.length ? "has-unread" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={unread.length ? `Notificações: ${unread.length} não lidas` : "Notificações"}
+        aria-label={
+          unread.length
+            ? `Notificações: ${unread.length} não lidas`
+            : "Notificações"
+        }
         title="Notificações"
         onClick={() => setOpen(value => !value)}
       >
         <Bell size={18} />
-        {unread.length > 0 && <span className="cl-notif-count">{unread.length > 9 ? "9+" : unread.length}</span>}
+        {unread.length > 0 && (
+          <span className="cl-notif-count">
+            {unread.length > 9 ? "9+" : unread.length}
+          </span>
+        )}
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="cl-notif-panel"
-            role="dialog"
-            aria-label="Notificações"
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+      {panelPresent && (
+        <div
+          className="cl-notif-panel"
+          role="dialog"
+          aria-label="Notificações"
+          aria-hidden={!open}
+          data-state={open ? "open" : "closing"}
+        >
+          <header className="cl-notif-head">
+            <div>
+              <strong>Notificações</strong>
+              <span>
+                {unread.length
+                  ? `${unread.length} não ${unread.length === 1 ? "lida" : "lidas"}`
+                  : "Tudo em dia"}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="cl-notif-readall"
+              onClick={() => persist(items.map(item => item.id))}
+              disabled={!unread.length}
+            >
+              <CheckCheck size={15} /> Marcar todas
+            </button>
+          </header>
+
+          <div
+            className="cl-notif-tabs"
+            role="tablist"
+            aria-label="Filtrar notificações"
           >
-            <header className="cl-notif-head">
-              <div>
-                <strong>Notificações</strong>
-                <span>{unread.length ? `${unread.length} não ${unread.length === 1 ? "lida" : "lidas"}` : "Tudo em dia"}</span>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!onlyUnread}
+              onClick={() => setOnlyUnread(false)}
+            >
+              Todas <i>{items.length}</i>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={onlyUnread}
+              onClick={() => setOnlyUnread(true)}
+            >
+              Não lidas <i>{unread.length}</i>
+            </button>
+          </div>
+
+          <div className="cl-notif-body">
+            {groups.length === 0 ? (
+              <div className="cl-notif-empty">
+                <span>
+                  <Check size={20} />
+                </span>
+                <b>
+                  {onlyUnread ? "Nenhuma notificação nova" : "Nada por aqui"}
+                </b>
+                <small>
+                  Avisos de estoque, agenda e estudos aparecem aqui assim que
+                  acontecerem.
+                </small>
               </div>
-              <button type="button" className="cl-notif-readall" onClick={() => persist(items.map(item => item.id))} disabled={!unread.length}>
-                <CheckCheck size={15} /> Marcar todas
-              </button>
-            </header>
+            ) : (
+              groups.map(([section, list]) => (
+                <section key={section} className="cl-notif-group">
+                  <h3>{section}</h3>
+                  <ul>
+                    {list.map(item => {
+                      const isUnread = !read.includes(item.id);
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            className={`cl-notif-item kind-${item.kind} ${item.urgent ? "is-urgent" : ""} ${isUnread ? "is-unread" : ""}`}
+                            onClick={() => {
+                              persist([...read, item.id]);
+                              setOpen(false);
+                              onOpen(item);
+                            }}
+                          >
+                            <span className="cl-notif-icon" aria-hidden="true">
+                              {ICONS[item.kind]}
+                            </span>
+                            <span className="cl-notif-copy">
+                              <b>{item.title}</b>
+                              <small>{item.detail}</small>
+                            </span>
+                            <span className="cl-notif-meta">
+                              <time>{relativeWhen(item.when)}</time>
+                              {isUnread && (
+                                <i
+                                  className="cl-notif-unread"
+                                  aria-label="não lida"
+                                />
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))
+            )}
+          </div>
 
-            <div className="cl-notif-tabs" role="tablist" aria-label="Filtrar notificações">
-              <button type="button" role="tab" aria-selected={!onlyUnread} onClick={() => setOnlyUnread(false)}>
-                Todas <i>{items.length}</i>
-              </button>
-              <button type="button" role="tab" aria-selected={onlyUnread} onClick={() => setOnlyUnread(true)}>
-                Não lidas <i>{unread.length}</i>
-              </button>
-            </div>
-
-            <div className="cl-notif-body">
-              {groups.length === 0 ? (
-                <div className="cl-notif-empty">
-                  <span>
-                    <Check size={20} />
-                  </span>
-                  <b>{onlyUnread ? "Nenhuma notificação nova" : "Nada por aqui"}</b>
-                  <small>Avisos de estoque, agenda e estudos aparecem aqui assim que acontecerem.</small>
-                </div>
-              ) : (
-                groups.map(([section, list]) => (
-                  <section key={section} className="cl-notif-group">
-                    <h3>{section}</h3>
-                    <ul>
-                      {list.map(item => {
-                        const isUnread = !read.includes(item.id);
-                        return (
-                          <li key={item.id}>
-                            <button
-                              type="button"
-                              className={`cl-notif-item kind-${item.kind} ${item.urgent ? "is-urgent" : ""} ${isUnread ? "is-unread" : ""}`}
-                              onClick={() => {
-                                persist([...read, item.id]);
-                                setOpen(false);
-                                onOpen(item);
-                              }}
-                            >
-                              <span className="cl-notif-icon" aria-hidden="true">
-                                {ICONS[item.kind]}
-                              </span>
-                              <span className="cl-notif-copy">
-                                <b>{item.title}</b>
-                                <small>{item.detail}</small>
-                              </span>
-                              <span className="cl-notif-meta">
-                                <time>{relativeWhen(item.when)}</time>
-                                {isUnread && <i className="cl-notif-unread" aria-label="não lida" />}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))
-              )}
-            </div>
-
-            <footer className="cl-notif-foot">
-              <BookOpen size={13} aria-hidden="true" /> Atualizadas automaticamente a partir do sistema
-            </footer>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          <footer className="cl-notif-foot">
+            <BookOpen size={13} aria-hidden="true" /> Atualizadas
+            automaticamente a partir do sistema
+          </footer>
+        </div>
+      )}
     </div>
   );
 }

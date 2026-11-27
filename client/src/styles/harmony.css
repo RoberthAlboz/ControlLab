@@ -2,7 +2,7 @@
    uma escala de cantos e um ritmo de espaçamento. Só apresentação; nada muda no funcionamento. */
 
 /* Botões e campos seguem a mesma linguagem das abas e filtros: pílula para ações, 10 px para campos. */
-.clean-app :is(.fl-button, .new-module-button, .notes-new-button, .edit-module-button, .back-library) { border-radius: 999px; }
+.clean-app :is(.fl-button, .new-module-button, .edit-module-button, .back-library) { border-radius: 999px; }
 
 /* Capas dos módulos: uma só cor quente e discreta, em vez de rosa, bege e azul por módulo. */
 .clean-app .library-content .module-cover:not([style*="url("]) { background: var(--fl-red-wash) !important; }

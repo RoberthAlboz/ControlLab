@@ -195,7 +195,7 @@ No navegador, “Sair” encerra e revoga a sessão no servidor.
 ## Estrutura
 
 ```
-client/        React 19 + Vite + Tailwind 4 + Framer Motion (telas, login, estoque; estilos em src/styles/)
+client/        React 19 + Vite + Tailwind 4 (telas, login, estoque; animações CSS e gráficos SVG em src/)
 server/        Express + tRPC (autenticação, módulos, progresso, estoque)
 shared/        regras e validações usadas pelo cliente e pelo servidor
 drizzle/       schema (Drizzle) e migrations; postgres/ = estrutura do Supabase

@@ -3,6 +3,8 @@
    próprios repetem !important onde necessário. */
 
 .tp-backdrop { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px); }
+.tp-backdrop[data-state="open"] { animation: tp-backdrop-enter 180ms ease-out both; }
+.tp-backdrop[data-state="closing"] { pointer-events: none; animation: tp-backdrop-exit 180ms ease-in both; }
 .tp-modal {
   position: relative;
   display: grid;
@@ -16,6 +18,12 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
 }
 .tp-modal::before { position: absolute; top: 0; right: 0; left: 0; height: 4px; background: linear-gradient(90deg, #8e0707, #c4080c); content: ""; }
+.tp-backdrop[data-state="open"] .tp-modal { animation: tp-modal-enter 220ms cubic-bezier(.2, .8, .2, 1) both; }
+.tp-backdrop[data-state="closing"] .tp-modal { animation: tp-modal-exit 220ms ease-in both; }
+@keyframes tp-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tp-backdrop-exit { from { opacity: 1; } to { opacity: 0; } }
+@keyframes tp-modal-enter { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes tp-modal-exit { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(10px) scale(.98); } }
 
 .tp-close { position: absolute; z-index: 1; top: 16px; right: 16px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--fl-line); border-radius: 50%; background: var(--fl-surface); color: var(--fl-muted); cursor: pointer; transition: color 160ms, border-color 160ms, background-color 160ms; }
 .tp-close:hover { border-color: rgba(196, 8, 12, 0.4); background: var(--fl-red-wash); color: var(--fl-red-deep); }
