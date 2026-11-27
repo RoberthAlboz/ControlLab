@@ -107,7 +107,7 @@ export default function HomeBackdrop({ screen = "dashboard" }: { screen?: string
 
   let index = -1;
   return (
-    <div className={`hd-backdrop${spin ? " is-spin" : ""}`} aria-hidden="true">
+    <div className={`hd-backdrop${spin ? " is-spin" : ""}`} data-screen={screen} aria-hidden="true">
       <i className="hd-backdrop-glow" ref={glowRef} />
       {groups.map(entry => (
         <div className={`hd-gears ${entry.side}`} key={entry.side}>
