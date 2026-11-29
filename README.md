@@ -60,7 +60,8 @@ Fluxos completos em [`docs/FLUXOS_DO_SISTEMA.md`](docs/FLUXOS_DO_SISTEMA.md).
 ## Pré-requisitos
 
 - **Node.js 22.16 ou mais novo** (Node 22 LTS atualizado ou 24) e **pnpm** (`corepack enable` ativa o pnpm que vem com o Node).
-- **Banco**: um projeto no **Supabase** (Postgres), gratuito. Nada a instalar no computador. Veja [Banco no Supabase](#banco-no-supabase).
+- **Banco local**: SQLite, incluído no Node.js 22.16 ou mais novo; não precisa instalar ou iniciar um servidor de banco.
+- **Banco compartilhado/implantação**: opcionalmente, um projeto no **Supabase** (Postgres). Veja [Banco no Supabase](#banco-no-supabase).
 - **VS Code** com as extensões sugeridas em `.vscode/extensions.json` (opcional).
 
 ## Primeira execução (VS Code)
@@ -71,12 +72,13 @@ Abra a pasta do projeto no VS Code e, no terminal integrado:
 
 ```bash
 pnpm install                 # 1. dependências
-cp .env.example .env         # 2. configuração (no Windows: copy .env.example .env); preencha DATABASE_URL
-pnpm db:setup                # 3. cria as tabelas no Supabase e a seed de demonstração
+cp .env.example .env         # 2. configuração (no Windows: copy .env.example .env)
+pnpm db:setup                # 3. cria o banco SQLite local, aplica migrations e carrega a seed
 pnpm dev                     # 4. inicia frontend + API em http://localhost:3000
 ```
 
 As mesmas etapas existem como tarefas: **Terminal → Executar Tarefa → “Control Lab: …”**.
+Se já existir um `.env`, edite-o: copiar o template não atualiza automaticamente um arquivo existente, e ele pode ainda selecionar `postgres`.
 
 ### Configurar o `.env`
 
@@ -84,15 +86,37 @@ O arquivo `.env.example` documenta todas as variáveis. As principais:
 
 | Variável | Para que serve |
 |---|---|
-| `DATABASE_URL`, `DATABASE_SSL` | Conexão com o Postgres do Supabase (veja [Banco no Supabase](#banco-no-supabase)). |
-| `DATABASE_PROVIDER` | `postgres` (padrão). `sqlite` usa um arquivo local (`DATABASE_FILE`), como fazem os testes automáticos. |
+| `DATABASE_PROVIDER` | `sqlite` (padrão local) ou `postgres` (Supabase/servidor). |
+| `DATABASE_FILE` | Arquivo do SQLite; padrão `data/forgelab.db`. Só se aplica com `DATABASE_PROVIDER=sqlite`. |
+| `DATABASE_URL`, `DATABASE_SSL` | Connection string e SSL do Postgres. `DATABASE_URL` é obrigatório somente com `DATABASE_PROVIDER=postgres`. |
 | `STORAGE_DRIVER` | Onde ficam fotos e anexos: `database` (padrão com Postgres, tabela `stored_files`) ou `disk` (`UPLOAD_DIR`). |
 | `SESSION_SECRET` | Assina as sessões. Troque por um valor longo e aleatório (≥ 32 caracteres em produção). |
 | `SESSION_TTL_HOURS` | Validade da sessão (padrão 12 h). |
 | `APP_URL`, `PORT`, `NODE_ENV` | Endereço, porta e ambiente. |
 | `SEED_*` | Contas de **desenvolvimento** criadas pela seed. |
 
-Se o banco não puder ser aberto ou ainda não tiver tabelas, o servidor mostra no terminal o motivo e o que fazer (`DATABASE_URL`, senha, `pnpm db:setup`).
+### Qual banco escolher?
+
+- **SQLite (recomendado para começar/local)**: padrão do `.env.example`; arquivo local, sem servidor, conta ou `DATABASE_URL`. O Node.js 22.16+ já inclui o módulo `node:sqlite`.
+- **Postgres/Supabase (compartilhado/implantação)**: escolha quando precisar de um banco remoto persistente ou compartilhado. Defina `DATABASE_PROVIDER=postgres` e preencha `DATABASE_URL`; veja [Banco no Supabase](#banco-no-supabase).
+
+Para SQLite, o `.env` pode manter:
+
+```env
+DATABASE_PROVIDER=sqlite
+DATABASE_FILE=data/forgelab.db
+```
+
+Para Postgres, não basta definir uma URL: selecione também o driver:
+
+```env
+DATABASE_PROVIDER=postgres
+DATABASE_URL=postgresql://...
+```
+
+Se aparecer `DATABASE_URL não definida`, confira se o `.env` contém `DATABASE_PROVIDER=postgres`. Isso pode acontecer se o `.env` foi copiado de uma versão anterior do template; o arquivo `.env.example` atual deixa SQLite selecionado. No PowerShell, confirme o valor efetivo do terminal com `$env:DATABASE_PROVIDER` (um valor de ambiente já definido no Windows pode prevalecer sobre o `.env`). Para trabalhar localmente, remova um override apenas da sessão atual com `Remove-Item Env:DATABASE_PROVIDER` e confirme que o `.env` salvo contém `DATABASE_PROVIDER=sqlite`. Rode os comandos a partir da pasta raiz do projeto.
+
+Se o banco não puder ser aberto ou ainda não tiver tabelas, o servidor mostra no terminal o motivo e orienta o próximo passo (`DATABASE_FILE`/Node.js para SQLite, `DATABASE_URL`/senha para Postgres ou `pnpm db:setup`).
 
 ### Contas de desenvolvimento
 
@@ -117,15 +141,16 @@ pnpm user:create -- --email maria@escola.br --name "Maria Silva" --role teacher
 | `pnpm db:setup` | Aplica as migrations e roda a seed. Seguro para repetir. |
 | `pnpm db:migrate` | Aplica somente as migrations pendentes. |
 | `pnpm db:seed` | Roda a seed idempotente (não duplica dados). |
+| `pnpm db:seed-mock-alunos` | Importa 32 alunos sintéticos, progresso e sessões na turma de demonstração do docente no SQLite local (somente desenvolvimento). |
 | `pnpm db:export-sql` | Gera `supabase/controllab-supabase.sql` (estrutura + seed) para colar no SQL Editor do Supabase. |
 | `pnpm db:generate` | Gera uma nova migration a partir de `drizzle/schema.ts`. |
 | `pnpm db:reset` | **Apaga** e recria o banco de desenvolvimento (pede confirmação; bloqueado em produção). Pare o `pnpm dev` antes. |
 
 Estrutura completa em [`docs/BANCO_DE_DADOS.md`](docs/BANCO_DE_DADOS.md).
 
-## Banco no Supabase
+## Banco no Supabase (opcional)
 
-O banco do sistema é o Postgres do **Supabase**. Há duas formas de prepará-lo:
+O Supabase/Postgres é a opção para um banco remoto e compartilhado. Para desenvolvimento local, a opção padrão é SQLite e não é necessário seguir esta seção. Há duas formas de preparar o Postgres:
 
 **A. Pelo navegador (sem rodar nada no computador)**
 
@@ -143,7 +168,7 @@ O banco do sistema é o Postgres do **Supabase**. Há duas formas de prepará-lo
    Caracteres especiais da senha precisam de URL-encode (`&` vira `%26`, `@` vira `%40`).
 2. `pnpm db:setup` cria as tabelas e a seed (com as senhas `SEED_*` do `.env`).
 
-Redes que bloqueiam a porta do Postgres (comum em escolas) impedem o passo B e o `pnpm dev` com Supabase; o passo A e o sistema publicado na Vercel não são afetados. Sem internet, `DATABASE_PROVIDER=sqlite` usa um arquivo local (`data/forgelab.db`).
+Redes que bloqueiam a porta do Postgres (comum em escolas) impedem o passo B e o `pnpm dev` com Supabase; o passo A e o sistema publicado na Vercel não são afetados. Para trabalhar sem internet ou sem configurar um serviço externo, mantenha `DATABASE_PROVIDER=sqlite`; os dados ficam em `data/forgelab.db`.
 
 ## Deploy na Vercel
 

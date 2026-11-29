@@ -1,8 +1,8 @@
 # Banco de dados
 
-**PostgreSQL no Supabase**. Schema central: [`drizzle/schema.ts`](../drizzle/schema.ts). Estrutura do Postgres: [`drizzle/postgres/`](../drizzle/postgres/). Script único para o Supabase (estrutura + seed): [`supabase/controllab-supabase.sql`](../supabase/controllab-supabase.sql).
+**SQLite local é o padrão para desenvolvimento** (`DATABASE_PROVIDER=sqlite`, arquivo `data/forgelab.db`). Para um banco remoto/compartilhado, o projeto também oferece **PostgreSQL no Supabase** (`DATABASE_PROVIDER=postgres`, requer `DATABASE_URL`). Schema central: [`drizzle/schema.ts`](../drizzle/schema.ts). Estrutura do Postgres: [`drizzle/postgres/`](../drizzle/postgres/). Script único para o Supabase (estrutura + seed): [`supabase/controllab-supabase.sql`](../supabase/controllab-supabase.sql).
 
-Os testes automáticos e o trabalho sem internet usam o mesmo código sobre um arquivo **SQLite** (`DATABASE_PROVIDER=sqlite`, módulo nativo `node:sqlite` do Node.js 22.16+).
+SQLite usa o módulo nativo `node:sqlite` do Node.js 22.16+; não requer servidor, conexão de rede ou dependência adicional.
 
 ## Preparar o Supabase
 
@@ -35,7 +35,7 @@ Fotos de perfil, imagens e anexos de módulos ficam na tabela `stored_files` (`S
 
 ## SQLite (testes e uso sem internet)
 
-1. No `.env`: `DATABASE_PROVIDER=sqlite` (arquivo em `DATABASE_FILE`, padrão `data/forgelab.db`).
+1. No `.env`: `DATABASE_PROVIDER=sqlite` (padrão local; não precisa de `DATABASE_URL`; arquivo em `DATABASE_FILE`, padrão `data/forgelab.db`).
 2. `pnpm db:setup` cria o arquivo, aplica as migrations de `drizzle/` e roda a seed.
 
 Visualizar: extensão **SQLite Viewer** (sugerida em `.vscode/extensions.json`). Backup: copie `data/forgelab.db` com o servidor parado. Resetar: `pnpm db:reset` (pare o `pnpm dev` antes).
@@ -76,6 +76,10 @@ Convenções de tipos: datas em `INTEGER` (milissegundos, convertidas em `Date` 
 | Vínculos | recurso sem vínculo | 6 recursos dos módulos ligados a itens do estoque. |
 
 Dados de demonstração — a interface mostra o selo **DEV** fora de produção.
+
+Para acrescentar o conjunto de 32 alunos sintéticos do dashboard ao SQLite local,
+execute `pnpm db:seed-mock-alunos` depois de `pnpm db:setup`. O comando é idempotente
+e recusa rodar em produção ou com `DATABASE_PROVIDER=postgres`.
 
 ## Tabelas
 
