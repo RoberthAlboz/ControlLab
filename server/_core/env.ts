@@ -7,6 +7,9 @@ const nodeEnv = process.env.NODE_ENV ?? "";
 /** Segredos publicados no .env.example: nunca valem em produção. */
 export const EXAMPLE_SESSION_SECRETS = ["troque-este-segredo-de-desenvolvimento-por-um-valor-aleatorio"];
 
+/** Na Vercel o disco não persiste: o banco e os arquivos precisam ser remotos. */
+export const isVercel = Boolean(process.env.VERCEL);
+
 function readSessionSecret() {
   // JWT_SECRET é aceito por compatibilidade com o projeto original.
   return process.env.SESSION_SECRET || process.env.JWT_SECRET || "";
@@ -18,7 +21,8 @@ function readPositiveInt(value: string | undefined, fallback: number) {
 }
 
 function readDatabaseProvider() {
-  const value = (process.env.DATABASE_PROVIDER || "sqlite").trim().toLowerCase();
+  const defaultProvider = isVercel ? "postgres" : "sqlite";
+  const value = (process.env.DATABASE_PROVIDER || defaultProvider).trim().toLowerCase();
   if (value === "postgresql" || value === "supabase") return "postgres";
   return value;
 }
@@ -27,9 +31,6 @@ function readDatabaseProvider() {
  * `trust proxy` do Express. Vazio (padrão) = o IP é o da conexão direta.
  * Atrás de um proxy reverso use o número de saltos (ex.: 1) ou `loopback`.
  */
-/** Na Vercel o disco não persiste: os arquivos enviados vão para o banco. */
-export const isVercel = Boolean(process.env.VERCEL);
-
 function readStorageDriver(provider: string) {
   const value = (process.env.STORAGE_DRIVER ?? "").trim().toLowerCase();
   if (value) return value;
@@ -59,8 +60,8 @@ export const ENV = {
   appId: process.env.APP_ID || "forgelab",
   cookieSecret: readSessionSecret(),
   /**
-   * Banco usado: `sqlite` (padrão local, em arquivo) ou `postgres`
-   * (Supabase/servidor, via DATABASE_URL).
+   * Banco usado: `sqlite` (padrão local) ou `postgres` (Supabase/servidor).
+   * Na Vercel, Postgres é o padrão; DATABASE_URL é obrigatória.
    * Aceita também `supabase`/`postgresql`.
    */
   databaseProvider: readDatabaseProvider() as "sqlite" | "postgres",

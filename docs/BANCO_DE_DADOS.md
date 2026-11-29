@@ -1,6 +1,6 @@
 # Banco de dados
 
-**SQLite local é o padrão para desenvolvimento** (`DATABASE_PROVIDER=sqlite`, arquivo `data/forgelab.db`). Para um banco remoto/compartilhado, o projeto também oferece **PostgreSQL no Supabase** (`DATABASE_PROVIDER=postgres`, requer `DATABASE_URL`). Schema central: [`drizzle/schema.ts`](../drizzle/schema.ts). Estrutura do Postgres: [`drizzle/postgres/`](../drizzle/postgres/). Script único para o Supabase (estrutura + seed): [`supabase/controllab-supabase.sql`](../supabase/controllab-supabase.sql).
+**SQLite local é o padrão para desenvolvimento** (`DATABASE_PROVIDER=sqlite`, arquivo `data/forgelab.db`); cada pessoa pode escolher Postgres localmente definindo `DATABASE_PROVIDER=postgres` e `DATABASE_URL`. **Na Vercel, se `DATABASE_PROVIDER` não estiver definida, o sistema usa PostgreSQL no Supabase por padrão** e exige `DATABASE_URL`. Não use SQLite na Vercel, pois o disco da função não persiste. Schema central: [`drizzle/schema.ts`](../drizzle/schema.ts). Estrutura do Postgres: [`drizzle/postgres/`](../drizzle/postgres/). Script único para o Supabase (estrutura + seed): [`supabase/controllab-supabase.sql`](../supabase/controllab-supabase.sql).
 
 SQLite usa o módulo nativo `node:sqlite` do Node.js 22.16+; não requer servidor, conexão de rede ou dependência adicional.
 
@@ -35,7 +35,7 @@ Fotos de perfil, imagens e anexos de módulos ficam na tabela `stored_files` (`S
 
 ## SQLite (testes e uso sem internet)
 
-1. No `.env`: `DATABASE_PROVIDER=sqlite` (padrão local; não precisa de `DATABASE_URL`; arquivo em `DATABASE_FILE`, padrão `data/forgelab.db`).
+1. No `.env` local: `DATABASE_PROVIDER=sqlite` (padrão local; não precisa de `DATABASE_URL`; arquivo em `DATABASE_FILE`, padrão `data/forgelab.db`). Fora da Vercel, escolha explicitamente o provider conforme o banco desejado.
 2. `pnpm db:setup` cria o arquivo, aplica as migrations de `drizzle/` e roda a seed.
 
 Visualizar: extensão **SQLite Viewer** (sugerida em `.vscode/extensions.json`). Backup: copie `data/forgelab.db` com o servidor parado. Resetar: `pnpm db:reset` (pare o `pnpm dev` antes).

@@ -78,7 +78,7 @@ pnpm dev                     # 4. inicia frontend + API em http://localhost:3000
 ```
 
 As mesmas etapas existem como tarefas: **Terminal → Executar Tarefa → “Control Lab: …”**.
-Se já existir um `.env`, edite-o: copiar o template não atualiza automaticamente um arquivo existente, e ele pode ainda selecionar `postgres`.
+Se já existir um `.env`, edite-o: copiar o template não atualiza automaticamente um arquivo existente.
 
 ### Configurar o `.env`
 
@@ -99,6 +99,7 @@ O arquivo `.env.example` documenta todas as variáveis. As principais:
 
 - **SQLite (recomendado para começar/local)**: padrão do `.env.example`; arquivo local, sem servidor, conta ou `DATABASE_URL`. O Node.js 22.16+ já inclui o módulo `node:sqlite`.
 - **Postgres/Supabase (compartilhado/implantação)**: escolha quando precisar de um banco remoto persistente ou compartilhado. Defina `DATABASE_PROVIDER=postgres` e preencha `DATABASE_URL`; veja [Banco no Supabase](#banco-no-supabase).
+- **Vercel**: quando `DATABASE_PROVIDER` não está definida, o sistema seleciona Postgres automaticamente. Configure `DATABASE_URL` com a conexão do Supabase. Não defina SQLite na Vercel: o disco da função não persiste. Para desenvolvimento local, a escolha continua sendo sua (`sqlite` ou `postgres`) no `.env`.
 
 Para SQLite, o `.env` pode manter:
 
@@ -114,7 +115,7 @@ DATABASE_PROVIDER=postgres
 DATABASE_URL=postgresql://...
 ```
 
-Se aparecer `DATABASE_URL não definida`, confira se o `.env` contém `DATABASE_PROVIDER=postgres`. Isso pode acontecer se o `.env` foi copiado de uma versão anterior do template; o arquivo `.env.example` atual deixa SQLite selecionado. No PowerShell, confirme o valor efetivo do terminal com `$env:DATABASE_PROVIDER` (um valor de ambiente já definido no Windows pode prevalecer sobre o `.env`). Para trabalhar localmente, remova um override apenas da sessão atual com `Remove-Item Env:DATABASE_PROVIDER` e confirme que o `.env` salvo contém `DATABASE_PROVIDER=sqlite`. Rode os comandos a partir da pasta raiz do projeto.
+Se aparecer `DATABASE_URL não definida`, confira o valor de `DATABASE_PROVIDER` e preencha `DATABASE_URL` quando usar Postgres. No PowerShell, confirme o valor efetivo do terminal com `$env:DATABASE_PROVIDER` (um valor de ambiente já definido no Windows pode prevalecer sobre o `.env`). Para trabalhar localmente, configure `DATABASE_PROVIDER=sqlite` no `.env` ou remova um override apenas da sessão atual com `Remove-Item Env:DATABASE_PROVIDER`. Rode os comandos a partir da pasta raiz do projeto.
 
 Se o banco não puder ser aberto ou ainda não tiver tabelas, o servidor mostra no terminal o motivo e orienta o próximo passo (`DATABASE_FILE`/Node.js para SQLite, `DATABASE_URL`/senha para Postgres ou `pnpm db:setup`).
 
@@ -185,7 +186,7 @@ O projeto já vem configurado (`vercel.json`): o frontend sai da CDN da Vercel e
    | `APP_URL` | Endereço do site na Vercel (ex.: `https://controllab.vercel.app`). |
    | `TRUST_PROXY` | `1` (o limite de tentativas de login passa a ver o IP real). |
 
-   `NODE_ENV`, `DATABASE_PROVIDER` e `STORAGE_DRIVER` não precisam ser definidos: a função já roda em produção, com Postgres e com os arquivos no banco.
+   `DATABASE_PROVIDER` e `STORAGE_DRIVER` podem ficar sem definição: na Vercel o sistema seleciona Postgres e armazenamento no banco por padrão. `DATABASE_URL` continua obrigatória. Não configure `DATABASE_PROVIDER=sqlite`, pois o disco da função não persiste. Fora da Vercel, escolha o banco no `.env` (`sqlite` ou `postgres`).
 4. **Deploy**. A função recusa iniciar com configuração incompleta e diz o que falta no log da Vercel.
 5. **Contas reais**: crie pela tela de administração, ou com `pnpm user:create` apontando o `.env` para o Supabase.
 
