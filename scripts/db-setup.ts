@@ -1,5 +1,5 @@
 /**
- * Prepara o banco (SQLite ou Postgres) do zero ou atualiza um existente:
+ * Prepara o banco (SQLite local por padrão ou Postgres) do zero ou atualiza um existente:
  *   1. SQLite: cria o arquivo (DATABASE_FILE, padrão data/forgelab.db) se não existir;
  *      Postgres: conecta em DATABASE_URL (DATABASE_PROVIDER=postgres);
  *   2. aplica as migrations;

@@ -1,5 +1,5 @@
 /**
- * Conexão PostgreSQL (Supabase): o banco do sistema (DATABASE_PROVIDER=postgres, padrão).
+ * Conexão PostgreSQL (Supabase), habilitada com DATABASE_PROVIDER=postgres.
  *
  * O schema e as consultas do Drizzle usam o dialeto do SQLite (`sqlite-proxy`),
  * o mesmo dos testes automáticos. Este módulo recebe esse SQL e o adapta ao

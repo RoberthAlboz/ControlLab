@@ -18,7 +18,7 @@ function readPositiveInt(value: string | undefined, fallback: number) {
 }
 
 function readDatabaseProvider() {
-  const value = (process.env.DATABASE_PROVIDER || "postgres").trim().toLowerCase();
+  const value = (process.env.DATABASE_PROVIDER || "sqlite").trim().toLowerCase();
   if (value === "postgresql" || value === "supabase") return "postgres";
   return value;
 }
@@ -59,8 +59,8 @@ export const ENV = {
   appId: process.env.APP_ID || "forgelab",
   cookieSecret: readSessionSecret(),
   /**
-   * Banco usado: `postgres` (padrão: Supabase, via DATABASE_URL) ou `sqlite`
-   * (arquivo local, usado pelos testes automáticos e para trabalhar sem internet).
+   * Banco usado: `sqlite` (padrão local, em arquivo) ou `postgres`
+   * (Supabase/servidor, via DATABASE_URL).
    * Aceita também `supabase`/`postgresql`.
    */
   databaseProvider: readDatabaseProvider() as "sqlite" | "postgres",

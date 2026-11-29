@@ -69,6 +69,9 @@ export function describeConnectionError(error: unknown) {
   if (message.includes("node:sqlite") || message.includes("ERR_UNKNOWN_BUILTIN_MODULE")) {
     return "Este Node.js não tem o módulo node:sqlite. Instale o Node 22.16 ou mais novo (recomendado: Node 22 LTS atualizado).";
   }
+  if (message.includes("DATABASE_URL não definida") && usesPostgres()) {
+    return "DATABASE_URL não definida: o setup está usando DATABASE_PROVIDER=postgres. Para banco local, defina DATABASE_PROVIDER=sqlite no .env; para Supabase/Postgres, mantenha postgres e preencha DATABASE_URL. Confira também se está executando o comando na raiz do projeto e se DATABASE_PROVIDER não está sobrescrito no ambiente do terminal.";
+  }
   if (/password authentication failed|autenticação do tipo senha falhou/i.test(message)) {
     return "Usuário ou senha do Postgres incorretos. Confira DATABASE_URL (no Supabase: Project Settings → Database).";
   }
