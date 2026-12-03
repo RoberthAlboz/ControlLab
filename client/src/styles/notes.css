@@ -17,7 +17,8 @@
 .nt-search { display: flex; width: 260px; max-width: 100%; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--fl-line); border-radius: var(--r-ctl); background: var(--fl-surface); color: var(--fl-muted); transition: border-color 160ms, box-shadow 160ms; }
 .nt-student { display: flex; width: 220px; max-width: 100%; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--fl-line); border-radius: var(--r-ctl); background: var(--fl-surface); color: var(--fl-muted); }
 .nt-student:focus-within { border-color: var(--fl-red); box-shadow: 0 0 0 4px rgba(196, 8, 12, 0.1); }
-.nt-student select { min-width: 0; height: 42px; flex: 1; border: 0; outline: 0; background: transparent; color: var(--fl-ink); font-weight: 600; cursor: pointer; }
+.nt-student select { min-width: 0; height: 42px; flex: 1; border: 0 !important; outline: 0; background: transparent; color: var(--fl-ink); font-weight: 600; cursor: pointer; }
+.nt-page .nt-student select:focus-visible { outline: 0; outline-offset: 0; }
 .nt-search:focus-within { border-color: var(--fl-red); box-shadow: 0 0 0 4px rgba(196, 8, 12, 0.1); }
 .nt-search input { min-width: 0; height: 42px; flex: 1; border: 0; outline: 0; background: transparent; color: var(--fl-ink); }
 .nt-search input::-webkit-search-cancel-button { display: none; }

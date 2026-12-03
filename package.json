@@ -16,6 +16,7 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx scripts/db-seed.ts",
     "db:setup": "tsx scripts/db-setup.ts",
+    "db:seed-mock-alunos": "tsx scripts/db-seed-mock-alunos.ts",
     "db:reset": "tsx scripts/db-reset.ts",
     "db:export-sql": "tsx scripts/export-supabase-sql.ts",
     "uploads:clean": "tsx scripts/uploads-clean.ts",
